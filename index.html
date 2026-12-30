@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz aniversario, mi amor</title>
+<meta name="claude:search" content="Una tarjeta interactiva de aniversario con tema de fin de año. Se abre con una fecha, muestra una carta, un carrusel de fotos y música, con fuegos artificiales y frases de amor.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--noche:#141b3c;--papel:#fbf6ea;--tinta:#2b2440;--oro:#f2c66d;--rosa:#f08aa4;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--noche);color:var(--papel);font:17px/1.7 Lora,Georgia,serif;overflow-x:hidden}
+canvas,#frases{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#frases{overflow:hidden}
+#frases span{position:absolute;bottom:-40px;font:600 24px 'Dancing Script',cursive;color:var(--rosa);opacity:.55;white-space:nowrap;animation:subir 12s linear forwards}
+@keyframes subir{to{transform:translateY(-115vh)}}
+main{position:relative;max-width:560px;margin:auto;padding:40px 18px 90px;text-align:center}
+h1,h2{font-family:'Dancing Script',cursive;color:var(--oro);line-height:1.2;margin:12px 0}
+h1{font-size:2.8rem}h2{font-size:2.2rem}
+input,button,a.b{font:inherit;border-radius:30px;padding:10px 22px;border:2px solid var(--oro)}
+input{width:100%;max-width:260px;text-align:center;background:var(--papel);color:var(--tinta);margin-bottom:12px}
+button,a.b{background:var(--oro);color:var(--tinta);cursor:pointer;text-decoration:none;display:inline-block;margin:6px}
+.carta{background:var(--papel);color:var(--tinta);text-align:left;padding:28px 24px;border-radius:6px;margin-bottom:22px}
+.carta h2{color:#b4476a}
+#marco{aspect-ratio:4/5;border:8px solid var(--papel);background:#27305c;display:flex;align-items:center;justify-content:center}
+#marco img{width:100%;height:100%;object-fit:contain}
+#marco p{font:600 2rem 'Dancing Script',cursive;padding:20px}
+section[hidden]{display:none}
+#sonido{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
+</style>
+</head>
+<body>
+<canvas id="cielo"></canvas><div id="frases" aria-hidden="true"></div>
+<main>
+<section id="s1">
+  <h1>Cerramos el año juntos</h1>
+  <p>Para abrir tu regalo, escribe la fecha en que empezó nuestra historia.</p>
+  <input id="fecha" inputmode="numeric" placeholder="DD.MM.AAAA" aria-label="Nuestra fecha"><br>
+  <button id="abrir">Abrir mi regalo</button>
+  <p id="error" role="alert"></p>
+</section>
+
+<section id="s2" hidden>
+  <h1>Feliz aniversario</h1>
+  <article class="carta">
+    <h2>Mi amor:</h2>
+    <p>Se termina el año y, al mirar atrás, lo más bonito que encuentro eres tú. Quise escribirte para agradecerte todo lo vivido, porque a veces el día a día no me deja decirte cuánto significas para mí.</p>
+    <p>Gracias por las risas que todavía me sacan una sonrisa, por los abrazos que me calman, por las salidas sin plan, las noches de películas y hasta por esos momentos que no salieron como esperábamos. Contigo, todo termina siendo un recuerdo que quiero guardar.</p>
+    <p>No todo ha sido fácil. Hubo días de dudas, de cansancio y de dificultades, pero siempre hemos salido adelante. Cada vez que volvimos a elegirnos, te quise un poco más.</p>
+    <p>Gracias por estos 19 meses. Gracias por tu paciencia, por cuidarme, por creer en mí y por quedarte. Contigo aprendí que amar es acompañar, perdonar, aprender y celebrar juntos.</p>
+    <p>Para el año que empieza quiero seguir caminando a tu lado, cumplir nuestros sueños, vivir nuevas aventuras y construir un hogar donde nunca falte el cariño. Y después de ese año, quiero otro, y otro más.</p>
+    <p>Te amo por lo que eres, por lo que somos y por todo lo que todavía vamos a ser.</p>
+  </article>
+  <button id="mas">Esto no acaba</button>
+</section>
+
+<section id="s3" hidden>
+  <h2>Nuestros recuerdos</h2>
+  <div id="marco"></div>
+  <p aria-live="polite"><strong id="titulo"></strong><br><span id="frase"></span></p>
+  <button id="ant" aria-label="Foto anterior">‹</button><span id="num"></span><button id="sig" aria-label="Foto siguiente">›</button>
+  <h2>Y lo que nos falta por vivir</h2>
+  <a class="b" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=zoe+luna">Escuchar «Luna» de Zoé</a>
+  <p><label>O carga aquí la canción en MP3: <input type="file" id="mp3" accept="audio/*"></label></p>
+  <button id="volver">Volver a la carta</button>
+</section>
+</main>
+<button id="sonido" hidden>Pausar música</button>
+<audio id="audio" loop src="luna.mp3"></audio>
+<script>
+const $=id=>document.getElementById(id);
+// 22 fotos: foto1.jpg a foto22.jpg, en la misma carpeta
+const fotos=[{texto:'La primera foto',frase:'Aquí empezó todo, sin saber cuánto te iba a amar.'},{texto:'❤️‍🩹',frase:'Nos curamos las heridas y el corazón siguió latiendo.'},{texto:'Nuestros pasatiempos',frase:'Contigo hasta lo más simple se disfruta.'},{texto:'Primera aventura',frase:'La primera de muchas, siempre de tu mano.'},{texto:'Nuestras loqueras',frase:'Nadie entiende mis locuras como tú.'},{texto:'Salidas espontáneas',frase:'Sin planes, pero contigo nunca me pierdo.'},{texto:'La primera fiesta',frase:'Bailamos y supe que quería seguir a tu lado.'},{texto:'En la U',frase:'Entre clases y cansancio, tú eras mi descanso.'},{texto:'Noches de películas',frase:'Aunque nos durmamos a la mitad, mi final favorito es a tu lado.'},{texto:'Navidad 🎄',frase:'No necesito más regalo que tenerte cerca.'},{texto:'Salida del trabajo 🏍️🙈',frase:'El día pesa menos cuando sé que voy a verte.'},{texto:'Nuestro pasatiempo',frase:'Eso tan nuestro que nadie más entendería.'},{texto:'Buenos tíos',frase:'Verte dar cariño me enamoró un poco más.'},{texto:'Despedidas',frase:'Cada adiós me recuerda las ganas de volver a ti.'},{texto:'Nuevas experiencias',frase:'Me animo a todo si es contigo.'},{texto:'Primer año',frase:'Un año eligiéndonos, incluso en los días difíciles.'},{texto:'No fue lo que esperábamos',frase:'La comida de aniversario falló, nosotros no.'},{texto:'Tu cumple',frase:'Celebrar tu vida es celebrar lo mejor de la mía.'},{texto:'La cena de los buenos tiempos 💸',frase:'Con mucho o con poco, lo rico es compartirlo contigo.'},{texto:'Tal vez en un futuro',frase:'Sueño despierto, y en todos los sueños estás tú.'},{texto:'Primer hijo',frase:'El capítulo más tierno de nuestra historia.'},{texto:'Nuevas experiencias',frase:'Esto no termina: lo mejor todavía nos espera. Te amo.'}];
+let i=0;
+function foto(){
+  const f=fotos[i];
+  $('marco').innerHTML=`<img src="foto${i+1}.jpg" alt="${f.texto}">`;
+  $('marco').firstChild.onerror=()=>$('marco').innerHTML=`<p>${f.texto}<br>♥</p>`;
+  $('titulo').textContent=f.texto;$('frase').textContent=f.frase;
+  $('num').textContent=` ${i+1} de ${fotos.length} `;
+}
+$('ant').onclick=()=>{i=(i+fotos.length-1)%fotos.length;foto()};
+$('sig').onclick=()=>{i=(i+1)%fotos.length;foto()};
+foto();
+
+// Melodía suave original, suena hasta que se cargue un MP3
+let ac,reloj,paso=0,sonando=false;
+const notas=[261.6,329.6,392,493.9,440,349.2,392,329.6];
+function melodia(){
+  clearInterval(reloj);
+  try{ac=ac||new AudioContext();ac.resume()}catch(e){return}
+  reloj=setInterval(()=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.frequency.value=notas[paso++%notas.length];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+1.8);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.9);
+  },650);
+}
+function musica(on){
+  sonando=on;const a=$('audio');
+  if(on){a.error?melodia():a.play().catch(melodia)}
+  else{a.pause();clearInterval(reloj)}
+  $('sonido').textContent=on?'Pausar música':'Poner música';
+}
+$('sonido').onclick=()=>musica(!sonando);
+$('mp3').onchange=e=>{const f=e.target.files[0];if(!f)return;musica(false);$('audio').src=URL.createObjectURL(f);musica(true)};
+document.querySelector('a.b').onclick=()=>musica(false);
+
+function ver(id){['s1','s2','s3'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+function abrir(){
+  if($('fecha').value.replace(/\D/g,'')!=='30052025'){$('error').textContent='Esa no es la fecha. Prueba con día, mes y año.';return}
+  ver('s2');$('sonido').hidden=false;musica(true);
+  setInterval(frase,1300);frase();
+}
+$('abrir').onclick=abrir;
+$('fecha').onkeydown=e=>{if(e.key==='Enter')abrir()};
+$('mas').onclick=()=>ver('s3');
+$('volver').onclick=()=>ver('s2');
+
+const textos=['Te amo','Te quiero','Gracias','Por más años','Mi persona favorita','19 meses','Siempre tú','Juntos','Feliz año'];
+function frase(){
+  if(document.hidden)return;
+  const s=document.createElement('span');
+  s.textContent=textos[Math.random()*textos.length|0];
+  s.style.left=Math.random()*75+'%';
+  $('frases').append(s);setTimeout(()=>s.remove(),12000);
+}
+
+// Fuegos artificiales de fin de año
+const c=$('cielo'),x=c.getContext('2d');let p=[],n=0;
+function ajustar(){c.width=innerWidth;c.height=innerHeight}
+ajustar();onresize=ajustar;
+function animar(){
+  x.clearRect(0,0,c.width,c.height);
+  if(n++%70===0){
+    const cx=Math.random()*c.width,cy=Math.random()*c.height*.6,col=['#f2c66d','#f08aa4','#9fd8ff'][n%3];
+    for(let k=0;k<36;k++){const a=k/36*6.283,v=1+Math.random()*1.5;p.push({x:cx,y:cy,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1,col})}
+  }
+  p=p.filter(q=>(q.l-=.012)>0);
+  for(const q of p){q.x+=q.dx;q.y+=q.dy;q.dy+=.015;x.globalAlpha=q.l*.8;x.fillStyle=q.col;x.fillRect(q.x,q.y,2.5,2.5)}
+  requestAnimationFrame(animar);
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)animar();
+</script>
+</body>
+</html>
