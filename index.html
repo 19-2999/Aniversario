@@ -60,12 +60,9 @@ section[hidden]{display:none}
   <p aria-live="polite"><strong id="titulo"></strong><br><span id="frase"></span></p>
   <button id="ant" aria-label="Foto anterior">‹</button><span id="num"></span><button id="sig" aria-label="Foto siguiente">›</button>
   <h2>Y lo que nos falta por vivir</h2>
-  <a class="b" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=zoe+luna">Escuchar «Luna» de Zoé</a>
-  <p><label>O carga aquí la canción en MP3: <input type="file" id="mp3" accept="audio/*"></label></p>
   <button id="volver">Volver a la carta</button>
 </section>
 </main>
-<button id="sonido" hidden>Pausar música</button>
 <audio id="audio" loop src="luna.mp3"></audio>
 <script>
 const $=id=>document.getElementById(id);
@@ -100,16 +97,12 @@ function musica(on){
   sonando=on;const a=$('audio');
   if(on){a.error?melodia():a.play().catch(melodia)}
   else{a.pause();clearInterval(reloj)}
-  $('sonido').textContent=on?'Pausar música':'Poner música';
 }
-$('sonido').onclick=()=>musica(!sonando);
-$('mp3').onchange=e=>{const f=e.target.files[0];if(!f)return;musica(false);$('audio').src=URL.createObjectURL(f);musica(true)};
-document.querySelector('a.b').onclick=()=>musica(false);
 
 function ver(id){['s1','s2','s3'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
 function abrir(){
   if($('fecha').value.replace(/\D/g,'')!=='30052025'){$('error').textContent='Esa no es la fecha. Prueba con día, mes y año.';return}
-  ver('s2');$('sonido').hidden=false;musica(true);
+  ver('s2');musica(true);
   setInterval(frase,1300);frase();
 }
 $('abrir').onclick=abrir;
